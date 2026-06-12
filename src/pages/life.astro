@@ -51,7 +51,7 @@ import Layout from '../layouts/Layout.astro';
         </button>
         <h2 class="font-serif text-2xl text-slate-900 mb-1 lowercase">running</h2>
         <div class="text-[0.8rem] text-slate-500 tracking-wide flex flex-col gap-1">
-          <span>training for: 10k skechers run</span>
+          <span>training for: kiprun half</span>
           <span>1 x FM | 5 x HM</span>
         </div>
       </div>
@@ -167,6 +167,12 @@ import Layout from '../layouts/Layout.astro';
                 <span class="text-[0.65rem] text-slate-400 ml-2">19 apr</span>
               </div>
             </div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+              <div class="flex justify-between items-baseline">
+                <span class="text-xs text-slate-700">skechers 10k</span>
+                <span class="text-[0.65rem] text-slate-400 ml-2">7 jun</span>
+              </div>
+            </div>
           </div>
 
           <div>
@@ -227,7 +233,7 @@ import Layout from '../layouts/Layout.astro';
 
         <p class="text-[0.7rem] tracking-widest uppercase text-pink-400 font-semibold mb-2">training for</p>
         <p class="text-sm text-slate-600 leading-relaxed">
-          <span class="text-slate-900 font-medium">10k skechers run</span>
+          <span class="text-slate-900 font-medium">kiprun half</span>
         </p>
       </div>
     </div>
@@ -259,12 +265,12 @@ import Layout from '../layouts/Layout.astro';
         <div class="grid grid-cols-2 gap-3 mb-6">
           <div class="bg-slate-50 rounded-2xl p-4 flex flex-col gap-1">
             <span class="text-xs text-slate-400">bff climb</span>
-            <span class="font-serif text-2xl text-slate-900">7</span>
+            <span class="font-serif text-2xl text-slate-900">8</span>
             <span class="text-[0.65rem] text-slate-400">out of 14</span>
           </div>
           <div class="bg-slate-50 rounded-2xl p-4 flex flex-col gap-1">
             <span class="text-xs text-slate-400">fitbloc</span>
-            <span class="font-serif text-2xl text-slate-900">3</span>
+            <span class="font-serif text-2xl text-slate-900">4</span>
             <span class="text-[0.65rem] text-slate-400">bars out of 8</span>
           </div>
         </div>
@@ -386,74 +392,83 @@ import Layout from '../layouts/Layout.astro';
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
  
   <script>
-    const backdrop = document.getElementById('modal-backdrop');
-    const modals   = document.querySelectorAll('.modal');
- 
-    function openModal(id) {
-      const modal = document.getElementById('modal-' + id);
-      if (!modal) return;
- 
-      if (id === 'climb') {
-        const iframe = modal.querySelector('iframe');
-        if (iframe && iframe.dataset.src) {
-          iframe.src = iframe.dataset.src;
+    function setupModals() {
+      const backdrop = document.getElementById('modal-backdrop');
+      const modals   = document.querySelectorAll('.modal');
+
+      function openModal(id) {
+        const modal = document.getElementById('modal-' + id);
+        if (!modal) return;
+
+        if (id === 'climb') {
+          const iframe = modal.querySelector('iframe');
+          if (iframe && iframe.dataset.src) {
+            iframe.src = iframe.dataset.src;
+          }
         }
+
+        modal.classList.remove('hidden');
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          backdrop.classList.remove('opacity-0');
+          backdrop.classList.add('opacity-100');
+          modal.classList.add('is-open');
+        });
+        document.body.style.overflow = 'hidden';
       }
- 
-      modal.classList.remove('hidden');
-      backdrop.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        backdrop.classList.remove('opacity-0');
-        backdrop.classList.add('opacity-100');
-        modal.classList.add('is-open');
+
+      function closeAll() {
+        const climbModal = document.getElementById('modal-climb');
+        if (climbModal && !climbModal.classList.contains('hidden')) {
+          const iframe = climbModal.querySelector('iframe');
+          if (iframe) {
+            if (!iframe.dataset.src) iframe.dataset.src = iframe.src;
+            iframe.src = '';
+          }
+        }
+
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        modals.forEach(m => m.classList.remove('is-open'));
+        document.body.style.overflow = '';
+
+        setTimeout(() => {
+          backdrop.classList.add('hidden');
+          modals.forEach(m => m.classList.add('hidden'));
+        }, 300);
+      }
+
+      document.querySelectorAll('[data-modal]').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.dataset.modal));
       });
-      document.body.style.overflow = 'hidden';
+
+      document.querySelectorAll('.modal-close').forEach(btn => {
+        btn.addEventListener('click', closeAll);
+      });
+
+      backdrop.addEventListener('click', closeAll);
+      modals.forEach(modal => modal.addEventListener('click', closeAll));
+
+      document.querySelectorAll('.modal-box').forEach(box => {
+        box.addEventListener('click', e => e.stopPropagation());
+      });
     }
- 
-    function closeAll() {
-      const climbModal = document.getElementById('modal-climb');
-      if (climbModal && !climbModal.classList.contains('hidden')) {
-        const iframe = climbModal.querySelector('iframe');
-        if (iframe) {
-          if (!iframe.dataset.src) iframe.dataset.src = iframe.src;
-          iframe.src = '';
+
+    setupModals();
+    document.addEventListener('astro:page-load', setupModals);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const backdrop = document.getElementById('modal-backdrop');
+        if (backdrop && !backdrop.classList.contains('hidden')) {
+          backdrop.click();
         }
       }
- 
-      backdrop.classList.remove('opacity-100');
-      backdrop.classList.add('opacity-0');
-      modals.forEach(m => m.classList.remove('is-open'));
-      document.body.style.overflow = '';
- 
-      setTimeout(() => {
-        backdrop.classList.add('hidden');
-        modals.forEach(m => m.classList.add('hidden'));
-      }, 300);
-    }
- 
-    document.querySelectorAll('[data-modal]').forEach(btn => {
-      btn.addEventListener('click', () => openModal(btn.dataset.modal));
-    });
- 
-    document.querySelectorAll('.modal-close').forEach(btn => {
-      btn.addEventListener('click', closeAll);
-    });
- 
-    backdrop.addEventListener('click', closeAll);
-    modals.forEach(modal => modal.addEventListener('click', closeAll));
- 
-    document.querySelectorAll('.modal-box').forEach(box => {
-      box.addEventListener('click', e => e.stopPropagation());
-    });
- 
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeAll();
     });
   </script>
  
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script>
-    // Using ISO 3166-1 alpha-3 — reliably present in every GeoJSON feature
     const VISITED = new Set([
       'MAR',                          // morocco
       'CHN', 'HKG',                   // china, hong kong
@@ -473,13 +488,13 @@ import Layout from '../layouts/Layout.astro';
       'CHE', 'GBR', 'VAT',
       'USA', 'AUS', 'NZL',
     ]);
- 
+
     let mapInitialised = false;
- 
+
     function initTravelMap() {
       if (mapInitialised) return;
       mapInitialised = true;
- 
+
       const map = L.map('travel-map', {
         zoomControl: false,
         attributionControl: false,
@@ -489,7 +504,7 @@ import Layout from '../layouts/Layout.astro';
         boxZoom: false,
         keyboard: false,
       }).setView([20, 10], 1);
- 
+
       fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
         .then(r => r.json())
         .then(geo => {
@@ -503,9 +518,15 @@ import Layout from '../layouts/Layout.astro';
           }).addTo(map);
         });
     }
- 
-    document.querySelector('[data-modal="travel"]')
-      ?.addEventListener('click', () => setTimeout(initTravelMap, 300));
+
+    function setupTravel() {
+      mapInitialised = false;
+      document.querySelector('[data-modal="travel"]')
+        ?.addEventListener('click', () => setTimeout(initTravelMap, 300));
+    }
+
+    setupTravel();
+    document.addEventListener('astro:page-load', setupTravel);
   </script>
  
 </Layout>
